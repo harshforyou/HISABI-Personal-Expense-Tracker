@@ -38,3 +38,51 @@ input, select, textarea { width: 100%; padding: 8px; border: 1px solid var(--bor
 .team-badges { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
 .t-pill { background: #eff6ff; color: var(--blue); padding: 8px 16px; border-radius: 20px; font-weight: 600; }
 .text-center { text-align: center; }
+/* Table horizontal scroll wrapper for mobile */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Mobile & Tablet Breakpoint */
+@media (max-width: 768px) {
+    .nav-container,
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .search-grid,
+    .grid-2-col,
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header-actions {
+        width: 100%;
+        display: flex;
+        gap: 10px;
+    }
+
+    .header-actions a,
+    .header-actions button {
+        flex: 1;
+        text-align: center;
+    }
+
+    .table {
+        min-width: 600px;
+    }
+
+    .modal-box {
+        width: 90%;
+        max-width: 340px;
+    }
+}
