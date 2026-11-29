@@ -38,7 +38,7 @@
         <span class="stat-label">Budget ({{ current_eval_month }})</span>
         <h3 class="stat-value">{% if monthly_budget > 0 %}₹ {{ monthly_budget }}{% else %}Not Set{% endif %}</h3>
         {% if monthly_budget > 0 %}
-            <div class="progress"><div class="progress-bar" style="width: {{ budget_percent }}%;"></div></div>
+            <div class="progress"><div class="progress-bar" id="budgetProgressBar" data-percent="{{ budget_percent }}"></div></div>
             <span class="stat-hint">{{ budget_percent }}% consumed</span>
         {% endif %}
     </div>
@@ -47,7 +47,9 @@
 <div class="grid-2-col">
     <div class="card">
         <h3>Category Chart</h3>
-        <div class="chart-box"><canvas id="catChart"></canvas></div>
+        <div class="chart-box">
+            <canvas id="catChart" data-categories='{{ chart_categories|tojson }}' data-totals='{{ chart_totals|tojson }}'></canvas>
+        </div>
     </div>
     <div class="card">
         <h3>Totals</h3>
@@ -61,30 +63,32 @@
 
 <section class="card">
     <h3>Transactions</h3>
-    <table class="table">
-        <thead>
-            <tr><th>Date</th><th>Title</th><th>Category</th><th>Mode</th><th>Notes</th><th>Amount</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-            {% for r in expenses %}
-            <tr>
-                <td>{{ r['expense_date'] }}</td>
-                <td><strong>{{ r['title'] }}</strong></td>
-                <td><span class="badge">{{ r['category'] }}</span></td>
-                <td>{{ r['payment_mode'] }}</td>
-                <td>{{ r['notes'] or '-' }}</td>
-                <td>₹ {{ r['amount'] }}</td>
-                <td>
-                    <form method="POST" action="/delete/{{ r['id'] }}">
-                        <button class="btn-del">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr><td colspan="7">No expenses found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Date</th><th>Title</th><th>Category</th><th>Mode</th><th>Notes</th><th>Amount</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for r in expenses %}
+                <tr>
+                    <td>{{ r['expense_date'] }}</td>
+                    <td><strong>{{ r['title'] }}</strong></td>
+                    <td><span class="badge">{{ r['category'] }}</span></td>
+                    <td>{{ r['payment_mode'] }}</td>
+                    <td>{{ r['notes'] or '-' }}</td>
+                    <td>₹ {{ r['amount'] }}</td>
+                    <td>
+                        <form method="POST" action="/delete/{{ r['id'] }}">
+                            <button class="btn-del">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No expenses found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </section>
 
 <div id="bModal" class="modal">
@@ -104,6 +108,16 @@
 
 {% block scripts %}
 <script>
-    renderCategoryChart({{ chart_categories|tojson }}, {{ chart_totals|tojson }});
+    const progressBar = document.getElementById('budgetProgressBar');
+    if (progressBar) {
+        progressBar.style.width = progressBar.dataset.percent + '%';
+    }
+
+    const chartCanvas = document.getElementById('catChart');
+    if (chartCanvas) {
+        const categories = JSON.parse(chartCanvas.dataset.categories || '[]');
+        const totals = JSON.parse(chartCanvas.dataset.totals || '[]');
+        renderCategoryChart(categories, totals);
+    }
 </script>
 {% endblock %}
