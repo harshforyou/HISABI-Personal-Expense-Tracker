@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h2>Dashboard Overview</h2>
+        <p class="subtitle">Smart spending insights & budget control</p>
+    </div>
+    <div class="header-actions">
+        <a href="/export" class="btn-secondary">Export CSV</a>
+        <button type="button" class="btn-secondary" onclick="document.getElementById('bModal').style.display='flex'">Set Budget</button>
+    </div>
+</section>
+
+<section class="card filter-card">
+    <form method="GET" action="/" class="search-grid">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search item or note...">
+        <select name="month" onchange="this.form.submit()">
+            <option value="">All Months</option>
+            {% for m in available_months %}
+                <option value="{{ m }}" {% if selected_month==m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+        </select>
+        <select name="category" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+                <option value="{{ c }}" {% if category_filter==c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn-primary">Filter</button>
+    </form>
+</section>
+
+<section class="metrics-grid">
+    <div class="card stat-card"><span class="stat-label">Total Spent</span><h3 class="stat-value">₹ {{ total_spent }}</h3></div>
+    <div class="card stat-card"><span class="stat-label">Transactions</span><h3 class="stat-value">{{ expenses|length }}</h3></div>
+    <div class="card stat-card"><span class="stat-label">Highest Spend</span><h3 class="stat-value">₹ {{ highest_expense }}</h3></div>
+    <div class="card stat-card">
+        <span class="stat-label">Budget ({{ current_eval_month }})</span>
+        <h3 class="stat-value">{% if monthly_budget > 0 %}₹ {{ monthly_budget }}{% else %}Not Set{% endif %}</h3>
+        {% if monthly_budget > 0 %}
+            <div class="progress"><div class="progress-bar" style="width: {{ budget_percent }}%;"></div></div>
+            <span class="stat-hint">{{ budget_percent }}% consumed</span>
+        {% endif %}
+    </div>
+</section>
+
+<div class="grid-2-col">
+    <div class="card">
+        <h3>Category Chart</h3>
+        <div class="chart-box"><canvas id="catChart"></canvas></div>
+    </div>
+    <div class="card">
+        <h3>Totals</h3>
+        <ul class="cat-list">
+            {% for cat in chart_categories %}
+                <li><span>{{ cat }}</span><strong>₹ {{ chart_totals[loop.index0] }}</strong></li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<section class="card">
+    <h3>Transactions</h3>
+    <table class="table">
+        <thead>
+            <tr><th>Date</th><th>Title</th><th>Category</th><th>Mode</th><th>Notes</th><th>Amount</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            {% for r in expenses %}
+            <tr>
+                <td>{{ r['expense_date'] }}</td>
+                <td><strong>{{ r['title'] }}</strong></td>
+                <td><span class="badge">{{ r['category'] }}</span></td>
+                <td>{{ r['payment_mode'] }}</td>
+                <td>{{ r['notes'] or '-' }}</td>
+                <td>₹ {{ r['amount'] }}</td>
+                <td>
+                    <form method="POST" action="/delete/{{ r['id'] }}">
+                        <button class="btn-del">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No expenses found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<div id="bModal" class="modal">
+    <div class="modal-box">
+        <h3>Set Budget</h3>
+        <form method="POST" action="/set-budget">
+            <input type="month" name="month_year" value="{{ current_eval_month }}" required>
+            <input type="number" name="budget_amount" placeholder="Amount in ₹" required style="margin-top:10px;">
+            <div style="margin-top:10px;">
+                <button type="button" class="btn-secondary" onclick="document.getElementById('bModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    renderCategoryChart({{ chart_categories|tojson }}, {{ chart_totals|tojson }});
+</script>
+{% endblock %}

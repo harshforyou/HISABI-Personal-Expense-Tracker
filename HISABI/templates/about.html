@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card text-center">
+    <h1 class="hero-title"><span class="logo-en">His</span><span class="logo-hi">ाबी</span></h1>
+    <p class="italic">"because money flows"</p>
+    <hr style="margin:20px 0; border:0; border-top:1px solid #e2e8f0;">
+    <h3>Institution</h3>
+    <h2 style="color:#1d4ed8;">{{ project_info.college }}</h2>
+    <h3 style="margin-top:25px;">Team Members</h3>
+    <div class="team-badges">
+        {% for m in project_info.team %}
+            <div class="t-pill">{{ m }}</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

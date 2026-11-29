@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card form-card">
+    <h2>Record Expense</h2>
+    <form method="POST" action="/add" class="form">
+        <label>Title *</label>
+        <input type="text" name="title" required placeholder="e.g. Canteen, Metro, Stationery">
+        
+        <label>Amount (₹) *</label>
+        <input type="number" step="0.01" name="amount" required>
+        
+        <label>Category *</label>
+        <select name="category">
+            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+        
+        <label>Payment Mode</label>
+        <select name="payment_mode">
+            {% for m in payment_modes %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+        </select>
+        
+        <label>Date</label>
+        <input type="date" name="expense_date" value="{{ today }}">
+        
+        <label>Notes</label>
+        <textarea name="notes" rows="2"></textarea>
+        
+        <div style="margin-top:15px;">
+            <a href="/" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-primary">Save</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

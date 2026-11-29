@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card form-card" style="max-width: 400px; margin: 40px auto;">
+    <h2>Login to Hisābi</h2>
+    {% if error %}
+        <p style="color: #dc2626; margin-top: 10px;">{{ error }}</p>
+    {% endif %}
+    <form method="POST" action="/login" class="form" style="margin-top: 15px;">
+        <label>Username</label>
+        <input type="text" name="username" required placeholder="Enter username">
+        
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="Enter password">
+        
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">Login</button>
+    </form>
+    <p style="margin-top: 15px; font-size: 0.85rem; text-align: center;">
+        New user? <a href="/register" style="color: var(--blue);">Create an account</a>
+    </p>
+</div>
+{% endblock %}

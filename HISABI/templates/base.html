@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Hisābi - Expense Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Rozha+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="brand-block">
+                <div class="brand-logo"><span class="logo-en">His</span><span class="logo-hi">ाबी</span></div>
+                <span class="brand-tagline">— because money flows</span>
+            </a>
+            <nav class="nav-links">
+                {% if session.get('user_id') %}
+    <span style="font-size: 0.85rem; color: #64748b;">Hi, <strong>{{ session.get('username') }}</strong></span>
+    <a href="/" class="nav-item">Dashboard</a>
+    <a href="/add" class="btn-primary">+ Add Expense</a>
+    <a href="/logout" class="btn-secondary" style="color: #dc2626;">Logout</a>
+{% else %}
+    <a href="/login" class="nav-item">Login</a>
+    <a href="/register" class="btn-primary">Register</a>
+{% endif %}
+                <a href="/" class="nav-item">Dashboard</a>
+                <a href="/about" class="nav-item">About</a>
+                <a href="/add" class="btn-primary">+ Add Expense</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container main-content">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="container footer-content">
+            <p><strong>{{ project_info.college }}</strong></p>
+            <p>Team: <span>{{ project_info.team | join(' • ') }}</span></p>
+            <p class="tagline-sub">&copy; Hisābi &bull; because money flows</p>
+        </div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
